@@ -28,7 +28,7 @@ function showEvent(w,mv){
  modal.classList.add('event-mode');
  modal.scrollTop=0;
  if(w.eventType==='installation'){
-  mv.innerHTML='<video controls playsinline muted preload="none" poster="oct25/governors-island.jpg" aria-label="Painting the wall on Governors Island" src="oct25/governors-island.mp4"></video><p>Installation process &nbsp; / &nbsp; 00:25 &nbsp; / &nbsp; Silent</p>';
+  mv.innerHTML='<div class="installation-video-landscape"><video controls playsinline muted preload="none" poster="oct25/governors-island.jpg" aria-label="Painting the wall on Governors Island" src="oct25/governors-island.mp4"></video></div><p>Installation process &nbsp; / &nbsp; 00:25 &nbsp; / &nbsp; Silent</p>';
   return;
  }
  mv.innerHTML='<div class="stage"></div><div class="filmbar"><button type="button">Full performance</button><a href="https://www.youtube.com/watch?v=ujQEE597nQ8" target="_blank" rel="noopener">YouTube ↗</a></div><h4>Lyric videos &nbsp; / &nbsp; numa.o3</h4><div class="songs">'+tracks.map((t,i)=>'<button type="button" aria-pressed="false"><img alt="" src="oct25/'+slug(t)+'.jpg"><span>'+String(i+1).padStart(2,'0')+' &nbsp;'+t+'</span></button>').join('')+'</div>';
