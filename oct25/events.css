@@ -1,6 +1,6 @@
-.work-card:has(img[src="oct25/ecologies.png"]) .work-image,.work-card:has(img[src="oct25/numa.png"]) .work-image{min-height:0!important;aspect-ratio:1145/1374}
-.work-card:has(img[src="oct25/ecologies.png"]) .work-image{aspect-ratio:1}
-.work-image img[src="oct25/ecologies.png"]{width:100%!important;height:auto!important;position:absolute!important;top:-21.6%!important;left:0}
+.work-card:has(img[src="oct25/black-ecologies.png"]) .work-image,.work-card:has(img[src="oct25/numa.png"]) .work-image{min-height:0!important;aspect-ratio:1145/1374}
+.work-card:has(img[src="oct25/black-ecologies.png"]) .work-image{aspect-ratio:1}
+.work-image img[src="oct25/black-ecologies.png"]{width:100%!important;height:100%!important;object-fit:contain!important;transform:none!important;inset:0}
 .modal.event-mode{overflow-y:auto!important;overscroll-behavior:contain}
 .event-mode .modal-grid{grid-template-columns:1.55fr 1fr;min-height:0}
 .event-mode .modal-visual{display:block;min-height:0;padding:22px;background:#101915}

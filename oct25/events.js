@@ -5,7 +5,7 @@ works.unshift({
  featured:'Live show · 25-minute set',medium:'Music, stage design, projection & 12 lyric videos',now:'Performance film edited by numa.o3 · Individual visualizers'
 },{
  id:'black-ecologies',eventType:'installation',title:'Black Ecologies — Evolutionary Soundscapes',category:'newmedia',categoryLabel:'New Media',year:'2026',
- image:'oct25/governors-island.jpg',archiveImage:'oct25/ecologies.png',
+ image:'oct25/black-ecologies.png',
  place:'LMCC Arts Center at Governors Island · New York, NY · October 25, 2026',
  description:'For Black Ecologies: Land, Memory, and the More-than-Human, I played music and mapped a projection onto the floor. In A Living Listening Session, Enzo Okumu, Tanika I. Williams, Nnenna Udumah and I brought together words, instruments and recordings to explore how sound carries memory. The video shows me painting the wall as we prepared the space.',
  featured:'A Living Listening Session · LMCC Artist Residency',medium:'Live music, floor projection mapping & installation',now:'Installation footage · Silent'
