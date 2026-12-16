@@ -9,7 +9,7 @@
 <script>
 // Keep the original portfolio and its embedded artwork intact in archive.html.
 Promise.all(['archive.html','oct25/events.js','oct25/events.css'].map(async path=>{
- const res=await fetch(path);
+ const res=await fetch(path.startsWith('oct25/') ? path+'?v=2159b825' : path, {cache:'no-cache'});
  if(!res.ok) throw Error(path);
  return res.text();
 })).then(([html,js,css])=>{
