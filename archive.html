@@ -1,75 +1,110 @@
 <!doctype html>
-<html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="yØx — selected works, new media, music and art.">
 <title>yØx — Works Index</title>
-<style>body{margin:0;background:#1b2925}iframe{position:fixed;inset:0;width:100%;height:100%;border:none}</style>
-<iframe title="Portfolio archive" src="archive-content.html" allow="fullscreen; autoplay; clipboard-write; web-share"></iframe>
+<style>body{background:#1B2925;color:white;font:14px monospace;padding:5vw}a{color:#cafa93}</style>
+</head><body>
+<p>yØx / numa.o3</p><a href="archive-content.html">Loading works…</a>
 <script>
-const frame=document.querySelector('iframe');
-function connectArchive(){
-  const site=frame.contentWindow, doc=frame.contentDocument;
-  if(!doc || doc.readyState==='loading' || typeof site.openWork!=='function') return;
-  const dialog=doc.querySelector('#work-modal');
-  if(!dialog || dialog.querySelector('#share-work')) return;
-  clearInterval(ready);
-  const close=dialog.querySelector('.modal-close');
-  const controls=doc.createElement('div');
-  controls.className='modal-close work-controls';
-  close.replaceWith(controls);
-  close.className='work-x';
-  const style=doc.createElement('style');
-  style.textContent=`
-    #work-modal .work-controls{border:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible;z-index:40;padding:0}
-    .work-controls button{display:grid;place-items:center;width:36px;height:36px;border:1px solid #ffffff40;border-radius:50%;background:#142c24e8;color:white;font-size:18px;cursor:pointer;padding:0;margin:0 0 7px}
-    .work-controls button:hover,.work-controls button:focus-visible{color:#d5ff62;border-color:currentColor}
-    #work-modal .modal-info h3,#work-modal .modal-topline{padding-right:45px}
-  `;
-  doc.head.append(style);
-  const share=doc.createElement('button');
-  share.id='share-work';
-  share.title='Share project';
-  share.setAttribute('aria-label',share.title);
-  const icon='<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/></svg>';
-  share.innerHTML=icon;
-  controls.append(close,share);
-  let current,reset;
-  const fill=site.fill;
-  site.fill=function(work){
-    fill(work);
-    current=work;
-    share.innerHTML=icon;
-    dialog.scrollTop=0;
-    const url=new URL(location.href);
-    url.searchParams.set('work',work.id);
-    history.replaceState(null,'',url);
-    document.title=work.title+' | yØx';
-  };
-  dialog.addEventListener('close',()=>{
-    if(dialog.open) return;
-    const url=new URL(location.href);
-    url.searchParams.delete('work');
-    history.replaceState(null,'',url);
-    document.title=doc.title;
-  });
-  share.onclick=async()=>{
-    const url=location.href;
-    if(navigator.share){
-      try{await navigator.share({title:current.title,url});return}
-      catch(e){if(e.name==='AbortError')return}
-    }
-    try{
-      await navigator.clipboard.writeText(url);
-      share.textContent='✓';
-      clearTimeout(reset);
-      reset=setTimeout(()=>share.innerHTML=icon,1800);
-    }catch{window.prompt('Copy project link',url)}
-  };
-  const id=new URL(location.href).searchParams.get('work');
-  if(site.WORKS.some(w=>w.id===id))site.openWork(id);
+// Keep the original portfolio and its embedded artwork intact in archive-content.html.
+const shareStyles = `
+#work-modal .work-tools{
+ position:sticky;top:14px;z-index:40;height:0;display:flex;flex-direction:column;
+ align-items:flex-end;gap:9px;padding-right:14px;pointer-events:none;
 }
-const ready=setInterval(connectArchive,100);
-frame.addEventListener('load',connectArchive);
-setTimeout(()=>clearInterval(ready),60000);
-</script>
-</html>
+#work-modal .work-tools button{
+ position:static!important;float:none;margin:0;flex:none;pointer-events:auto;
+ display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:50%;
+ border:1px solid rgba(255,255,255,.2)!important;color:white;
+ background:rgba(20,38,32,.82)!important;backdrop-filter:blur(16px);cursor:pointer;
+}
+#work-modal .work-tools button:hover,#work-modal .work-tools button:focus-visible{
+ background:var(--accent)!important;color:var(--accentInk)!important;
+}
+#work-modal .work-tools output:not(:empty){
+ position:absolute;right:59px;top:46px;padding:9px 12px;border-radius:8px;
+ font:600 13px system-ui;background:var(--accent);color:var(--accentInk);
+}
+#work-modal.deck-mode #modal-title{padding-right:40px}
+@media(min-width:981px){#work-modal #modal-title{padding-right:36px;overflow-wrap:anywhere}}
+`;
+
+function installProjectSharing(){
+ const closeButton=modal.querySelector('.modal-close');
+ const bar=document.createElement('div');
+ bar.className='work-tools';
+ closeButton.before(bar);
+ const share=document.createElement('button');
+ share.type='button';
+ share.title='Share project';
+ share.setAttribute('aria-label','Share project');
+ share.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/></svg>';
+ const status=document.createElement('output');
+ status.setAttribute('aria-live','polite');
+ bar.append(closeButton,share,status);
+ let selected, timer;
+ const prefix='#project/';
+ const hashFor=w=>prefix+encodeURIComponent(w.id);
+ share.onclick=async()=>{
+  const work=selected;
+  const url=new URL(location.pathname,location.origin);
+  url.hash=hashFor(work);
+  const data={title:work.title,url:url.href};
+  if(navigator.share){
+   try{await navigator.share(data);return}
+   catch(err){if(err.name==='AbortError')return}
+  }
+  if(selected!==work)return;
+  try{
+   await navigator.clipboard.writeText(data.url);
+   if(selected!==work)return;
+   status.textContent='Link copied';
+   clearTimeout(timer);
+   timer=setTimeout(()=>status.textContent='',2000);
+  }catch{window.prompt('Copy this project link',data.url)}
+ };
+ modal.addEventListener('close',()=>{
+  if(modal.open)return;
+  selected=null;document.title='yØx — Works Index';
+  if(location.hash.startsWith(prefix))history.replaceState(null,'',location.pathname+location.search);
+ });
+ function openFromLink(){
+  const id=new URLSearchParams(location.search).get('work');
+  const work=works.find(w=>hashFor(w)===location.hash)||works.find(w=>w.id===id);
+  if(!work){if(modal.open)modal.close();return}
+  if(!filtered().includes(work))buttons.find(b=>b.dataset.filter==='all').click();
+  if(work!==selected)openWork(work.id);
+ }
+ window.addEventListener('hashchange',openFromLink);
+ document.addEventListener('DOMContentLoaded',openFromLink,{once:true});
+ return work=>{
+  selected=work;
+  status.textContent='';
+  modal.scrollTop=0;
+  const hash=hashFor(work);
+  const url=new URL(location.href);
+  url.searchParams.delete('work');
+  url.hash=hash;
+  history.replaceState(null,'',url);
+  document.title=work.title+' | yØx';
+ };
+}
+Promise.all(['archive-content.html','oct25/events.js','oct25/events.css'].map(async path=>{
+ const res=await fetch(path.startsWith('oct25/') ? path+'?v=2159b825' : path, {cache:'no-cache'});
+ if(!res.ok) throw Error(path);
+ return res.text();
+})).then(([html,js,css])=>{
+ const anchor='const works=window.WORKS||[];';
+ if(!html.includes(anchor)) throw Error('Missing portfolio data');
+ const merged=html.replaceAll('\r\n','\n').replace(anchor,()=>anchor+'\n'+js+'\n')
+   .replace('w.archiveImage || w.image', "w.id==='black-ecologies' ? w.image : w.archiveImage || w.image")
+   .replace("const shuffleEventIds=[", "const shuffleEventIds=['numa-friends','black-ecologies',")
+   .replace('function fill(w){',()=> 'const selectProject=('+installProjectSharing.toString()+')();\nfunction fill(w){selectProject(w);stopEvent();')
+   .replace('if(Array.isArray(w.slides) && w.slides.length){\n  renderSlideWall(w,mv);',
+   'if(w.eventType){showEvent(w,mv);}else if(Array.isArray(w.slides) && w.slides.length){renderSlideWall(w,mv);');
+ document.open();
+ document.write(merged+'<style>'+css+shareStyles+'</style>');
+ document.close();
+}).catch(()=>location.replace('archive-content.html'));
+</script></body></html>
